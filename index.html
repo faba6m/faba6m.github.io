@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muro de comentarios 💬</title>
+<link rel="icon" href="favicon.ico">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #0a1f13;
+    color: #f2f2e9;
+  }
+  /* Pantalla de bienvenida: se ve mientras el muro despierta */
+  #bienvenida {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background:
+      radial-gradient(420px 420px at 85% -5%, rgba(212, 175, 55, .16), transparent 60%),
+      radial-gradient(500px 500px at -10% 110%, rgba(30, 122, 76, .35), transparent 60%),
+      #0a1f13;
+    transition: opacity .8s ease;
+  }
+  #bienvenida.oculta { opacity: 0; pointer-events: none; }
+  .tarjeta {
+    width: 100%; max-width: 480px; text-align: center;
+    background: rgba(19, 51, 31, .85);
+    border: 1px solid rgba(212, 175, 55, .45);
+    border-radius: 24px;
+    padding: 36px 28px 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+  }
+  .tarjeta h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 30px; line-height: 1.2; margin: 8px 0 6px; color: #f2f2e9;
+  }
+  .tarjeta h1 span { color: #d4af37; }
+  .tarjeta p { color: #c9d4c9; font-size: 16px; line-height: 1.55; margin: 0 0 8px; }
+  .corazon { font-size: 44px; }
+  /* Corazoncito latiendo mientras despierta */
+  .latido { display: inline-block; animation: latir 1.4s ease-in-out infinite; }
+  @keyframes latir {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.18); }
+    45% { transform: scale(1); }
+    60% { transform: scale(1.12); }
+  }
+  .barra {
+    width: 180px; height: 6px; margin: 20px auto 14px;
+    background: rgba(255, 255, 255, .12); border-radius: 999px; overflow: hidden;
+  }
+  .barra i {
+    display: block; height: 100%; width: 40%; border-radius: 999px;
+    background: linear-gradient(90deg, #d4af37, #f2d06b);
+    animation: carga 1.6s ease-in-out infinite;
+  }
+  @keyframes carga {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(480%); }
+  }
+  #estado { font-size: 15px; color: #e8c85a; min-height: 22px; }
+  .directo {
+    display: inline-block; margin-top: 18px;
+    color: #d4af37; font-size: 14px; text-decoration: none;
+    border-bottom: 1px solid rgba(212, 175, 55, .5); padding-bottom: 2px;
+  }
+  .directo:hover { color: #f2d06b; }
+  /* El muro, a pantalla completa, cuando ya despertó */
+  #muro {
+    position: fixed; inset: 0; z-index: 5;
+    width: 100%; height: 100%; border: none; background: #0a1f13;
+  }
+</style>
+</head>
+<body>
+  <div id="bienvenida">
+    <div class="tarjeta">
+      <span class="corazon latido">💚</span>
+      <h1>¡Hola! Bienvenido a mi <span>muro</span></h1>
+      <p>Déjame un comentario bonito, con foto si quieres. Queda guardado para que todos lo vean.</p>
+      <div class="barra"><i></i></div>
+      <p id="estado">Estoy despertando el muro, dame unos segunditos…</p>
+      <a class="directo" href="https://comentarios-208z.onrender.com/" target="_blank" rel="noopener">¿Tienes prisa? Entra directamente al muro →</a>
+    </div>
+  </div>
+
+  <iframe id="muro" title="Muro de comentarios"></iframe>
+
+<script>
+  // El muro vive en Render (ahí está el servidor y la base de datos) y
+  // esta página solo lo muestra. Mientras Render despierta, aquí se ve
+  // este mensaje bonito en lugar de su pantalla de "cargando".
+  var RENDER_URL = 'https://comentarios-208z.onrender.com/';
+  var HEALTH_URL = RENDER_URL + 'health';
+  var estado = document.getElementById('estado');
+  var bienvenida = document.getElementById('bienvenida');
+  var muro = document.getElementById('muro');
+  var intentos = 0;
+
+  // ¿Ya despertó? Solo responde que sí cuando el servidor contesta de
+  // verdad; mientras duerme, la respuesta no trae el permiso para leerla
+  // y el navegador la rechaza, así que seguimos esperando.
+  async function despierto() {
+    try {
+      var control = new AbortController();
+      var limite = setTimeout(function () { control.abort(); }, 8000);
+      var r = await fetch(HEALTH_URL, { signal: control.signal, cache: 'no-store' });
+      clearTimeout(limite);
+      return r.ok;
+    } catch (e) { return false; }
+  }
+
+  async function esperar() {
+    while (true) {
+      intentos++;
+      if (await despierto()) return;
+      if (intentos === 10) estado.textContent = 'Todavía está despertando, gracias por tu paciencia 💚';
+      if (intentos === 30) estado.textContent = 'Está tardando más de lo normal, pero ya casi…';
+      await new Promise(function (res) { setTimeout(res, 3000); });
+    }
+  }
+
+  esperar().then(function () {
+    estado.textContent = '¡Ya despertó! Abriendo el muro… 💚';
+    muro.src = RENDER_URL;
+    muro.addEventListener('load', function () {
+      muro.style.display = 'block';
+      bienvenida.classList.add('oculta');
+      setTimeout(function () { bienvenida.remove(); }, 900);
+    }, { once: true });
+  });
+</script>
+</body>
+</html>
