@@ -13,7 +13,7 @@
     background: #0a1f13;
     color: #f2f2e9;
   }
-  /* Pantalla de bienvenida: se ve mientras el muro despierta */
+  /* Pantalla de bienvenida: se ve mientras carga todo lo necesario */
   #bienvenida {
     position: fixed; inset: 0; z-index: 10;
     display: flex; align-items: center; justify-content: center;
@@ -40,7 +40,7 @@
   .tarjeta h1 span { color: #d4af37; }
   .tarjeta p { color: #c9d4c9; font-size: 16px; line-height: 1.55; margin: 0 0 8px; }
   .corazon { font-size: 44px; }
-  /* Corazoncito latiendo mientras despierta */
+  /* Corazoncito latiendo mientras carga todo */
   .latido { display: inline-block; animation: latir 1.4s ease-in-out infinite; }
   @keyframes latir {
     0%, 100% { transform: scale(1); }
@@ -68,7 +68,7 @@
     border-bottom: 1px solid rgba(212, 175, 55, .5); padding-bottom: 2px;
   }
   .directo:hover { color: #f2d06b; }
-  /* El muro, a pantalla completa, cuando ya despertó */
+  /* El muro, a pantalla completa, cuando ya está todo listo */
   #muro {
     position: fixed; inset: 0; z-index: 5;
     width: 100%; height: 100%; border: none; background: #0a1f13;
@@ -79,10 +79,10 @@
   <div id="bienvenida">
     <div class="tarjeta">
       <span class="corazon latido">💚</span>
-      <h1>¡Hola! Bienvenido a mi <span>muro</span></h1>
+      <h1>¡Hola! Bienvenide a mi <span>muro</span></h1>
       <p>Déjame un comentario bonito, con foto si quieres. Queda guardado para que todos lo vean.</p>
       <div class="barra"><i></i></div>
-      <p id="estado">Estoy despertando el muro, dame unos segunditos…</p>
+      <p id="estado">Estoy cargando todo lo necesario para poder comunicarnos, dame unos segunditos…</p>
       <a class="directo" href="https://comentarios-208z.onrender.com/" target="_blank" rel="noopener">¿Tienes prisa? Entra directamente al muro →</a>
     </div>
   </div>
@@ -91,7 +91,7 @@
 
 <script>
   // El muro vive en Render (ahí está el servidor y la base de datos) y
-  // esta página solo lo muestra. Mientras Render despierta, aquí se ve
+  // esta página solo lo muestra. Mientras Render carga, aquí se ve
   // este mensaje bonito en lugar de su pantalla de "cargando".
   var RENDER_URL = 'https://comentarios-208z.onrender.com/';
   var HEALTH_URL = RENDER_URL + 'health';
@@ -100,8 +100,8 @@
   var muro = document.getElementById('muro');
   var intentos = 0;
 
-  // ¿Ya despertó? Solo responde que sí cuando el servidor contesta de
-  // verdad; mientras duerme, la respuesta no trae el permiso para leerla
+  // ¿Ya está listo? Solo responde que sí cuando el servidor contesta de
+  // verdad; mientras carga, la respuesta no trae el permiso para leerla
   // y el navegador la rechaza, así que seguimos esperando.
   async function despierto() {
     try {
@@ -117,14 +117,14 @@
     while (true) {
       intentos++;
       if (await despierto()) return;
-      if (intentos === 10) estado.textContent = 'Todavía está despertando, gracias por tu paciencia 💚';
+      if (intentos === 10) estado.textContent = 'Todavía estoy cargando todo, gracias por tu paciencia 💚';
       if (intentos === 30) estado.textContent = 'Está tardando más de lo normal, pero ya casi…';
       await new Promise(function (res) { setTimeout(res, 3000); });
     }
   }
 
   esperar().then(function () {
-    estado.textContent = '¡Ya despertó! Abriendo el muro… 💚';
+    estado.textContent = '¡Ya está todo listo! Abriendo el muro… 💚';
     muro.src = RENDER_URL;
     muro.addEventListener('load', function () {
       muro.style.display = 'block';
