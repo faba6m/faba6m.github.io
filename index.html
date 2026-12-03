@@ -125,22 +125,30 @@
     }
   }
 
-  // Mostrar el muro: se usa cuando Render ya despertó y también cuando
-  // se toca el botón invisible de abajo (entrar sin esperar).
+  // Mostrar el muro. Si es por el botón invisible, se muestra enseguida
+  // (sin esperar a que termine de cargar) para que se vea la pantalla
+  // de Render cargando y luego el muro; si es porque ya despertó solo,
+  // se espera a que el muro esté listo para que el cambio se vea suave.
   var yaEntrando = false;
-  function entrar() {
+  function entrar(inmediato) {
     if (yaEntrando) return;
     yaEntrando = true;
     estado.textContent = '¡Ya está todo listo! Abriendo el muro… 💚';
     muro.src = RENDER_URL;
-    muro.addEventListener('load', function () {
+    if (inmediato) {
       muro.style.display = 'block';
       bienvenida.classList.add('oculta');
       setTimeout(function () { bienvenida.remove(); }, 900);
-    }, { once: true });
+    } else {
+      muro.addEventListener('load', function () {
+        muro.style.display = 'block';
+        bienvenida.classList.add('oculta');
+        setTimeout(function () { bienvenida.remove(); }, 900);
+      }, { once: true });
+    }
   }
-  document.getElementById('salto').addEventListener('click', entrar);
-  esperar().then(entrar);
+  document.getElementById('salto').addEventListener('click', function () { entrar(true); });
+  esperar().then(function () { entrar(false); });
 </script>
 </body>
 </html>
