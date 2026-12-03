@@ -62,12 +62,14 @@
     100% { transform: translateX(480%); }
   }
   #estado { font-size: 15px; color: #e8c85a; min-height: 22px; }
-  .directo {
-    display: inline-block; margin-top: 18px;
-    color: #d4af37; font-size: 14px; text-decoration: none;
-    border-bottom: 1px solid rgba(212, 175, 55, .5); padding-bottom: 2px;
+  /* Botón invisible en la parte de abajo: entra al muro sin esperar.
+     No se ve nada, pero si se toca esa zona, muestra el contenido. */
+  #salto {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    width: 100%; height: 100px;
+    background: transparent; border: none; padding: 0; margin: 0;
+    cursor: pointer;
   }
-  .directo:hover { color: #f2d06b; }
   /* El muro, a pantalla completa, cuando ya está todo listo */
   #muro {
     position: fixed; inset: 0; z-index: 5;
@@ -83,8 +85,8 @@
       <p>Déjame un comentario bonito, con foto si quieres. Queda guardado para que todos lo vean.</p>
       <div class="barra"><i></i></div>
       <p id="estado">Estoy cargando todo lo necesario para poder comunicarnos, dame unos segunditos…</p>
-      <a class="directo" href="https://comentarios-208z.onrender.com/" target="_blank" rel="noopener">¿Tienes prisa? Entra directamente al muro →</a>
     </div>
+    <button id="salto" type="button" aria-label="Entrar directamente al muro"></button>
   </div>
 
   <iframe id="muro" title="Muro de comentarios"></iframe>
@@ -123,7 +125,12 @@
     }
   }
 
-  esperar().then(function () {
+  // Mostrar el muro: se usa cuando Render ya despertó y también cuando
+  // se toca el botón invisible de abajo (entrar sin esperar).
+  var yaEntrando = false;
+  function entrar() {
+    if (yaEntrando) return;
+    yaEntrando = true;
     estado.textContent = '¡Ya está todo listo! Abriendo el muro… 💚';
     muro.src = RENDER_URL;
     muro.addEventListener('load', function () {
@@ -131,7 +138,9 @@
       bienvenida.classList.add('oculta');
       setTimeout(function () { bienvenida.remove(); }, 900);
     }, { once: true });
-  });
+  }
+  document.getElementById('salto').addEventListener('click', entrar);
+  esperar().then(entrar);
 </script>
 </body>
 </html>
