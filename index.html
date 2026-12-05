@@ -62,6 +62,12 @@
     100% { transform: translateX(480%); }
   }
   #estado { font-size: 15px; color: #e8c85a; min-height: 22px; }
+  /* Aviso de mayores de edad: se ve siempre mientras carga el muro */
+  .mayores {
+    margin: 14px 0 0; padding-top: 12px;
+    border-top: 1px solid rgba(212, 175, 55, .25);
+    font-size: 13.5px; line-height: 1.5; color: #e8c85a;
+  }
   /* Botón invisible en la parte de abajo: entra al muro sin esperar.
      No se ve nada, pero si se toca esa zona, muestra el contenido. */
   #salto {
@@ -85,6 +91,7 @@
       <p>Déjame un comentario bonito, con foto si quieres. Queda guardado para que todos lo vean.</p>
       <div class="barra"><i></i></div>
       <p id="estado">Estoy cargando todo lo necesario para poder comunicarnos, dame unos segunditos…</p>
+      <p class="mayores">🔞 Esta plataforma es exclusiva para mayores de edad (18+)</p>
     </div>
     <button id="salto" type="button" aria-label="Entrar directamente al muro"></button>
   </div>
