@@ -62,6 +62,13 @@
     100% { transform: translateX(480%); }
   }
   #estado { font-size: 15px; color: #e8c85a; min-height: 22px; }
+  #entrarAhora {
+    display: none; margin: 14px auto 0; padding: 10px 22px;
+    background: linear-gradient(135deg, #d4af37, #b8912f); color: #123524;
+    border: none; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 700;
+    cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  }
+  #entrarAhora.visible { display: inline-block; }
   /* Aviso de mayores de edad: se ve siempre mientras carga el muro */
   .mayores {
     margin: 14px 0 0; padding-top: 12px;
@@ -91,6 +98,7 @@
       <p>Déjame un comentario bonito, con foto si quieres. Queda guardado para que todos lo vean.</p>
       <div class="barra"><i></i></div>
       <p id="estado">Estoy cargando todo lo necesario para poder comunicarnos, dame unos segunditos…</p>
+      <button id="entrarAhora" type="button">Entrar ahora 💚</button>
       <p class="mayores">🔞 Esta plataforma es exclusiva para mayores de edad (18+)</p>
     </div>
     <button id="salto" type="button" aria-label="Entrar directamente al muro"></button>
@@ -109,52 +117,75 @@
   var muro = document.getElementById('muro');
   var intentos = 0;
 
+  // El servidor de Render se duerme cuando nadie entra por un rato y
+  // tarda unos segunditos en despertar. Para despertarlo de verdad hay
+  // que dejar una petición abierta hasta que conteste (igual que cuando
+  // abres su dirección directamente): si la petición se corta a los
+  // pocos segundos una y otra vez, el despertar nunca termina. Por eso
+  // aquí pasan dos cosas a la vez:
+  //  1. El marco de abajo empieza a cargar El Jardín desde el primer
+  //     momento (detrás de esta pantalla), y esa carga abierta es la
+  //     que despierta al servidor.
+  //  2. Preguntamos si ya despertó con paciencia (esperamos hasta 25
+  //     segundos por respuesta) y vamos contando el avance.
+  muro.src = RENDER_URL;
+
   // ¿Ya está listo? Solo responde que sí cuando el servidor contesta de
-  // verdad; mientras carga, la respuesta no trae el permiso para leerla
-  // y el navegador la rechaza, así que seguimos esperando.
+  // verdad; mientras despierta, la respuesta no trae el permiso para
+  // leerla y el navegador la rechaza, así que seguimos esperando.
   async function despierto() {
     try {
       var control = new AbortController();
-      var limite = setTimeout(function () { control.abort(); }, 8000);
+      var limite = setTimeout(function () { control.abort(); }, 25000);
       var r = await fetch(HEALTH_URL, { signal: control.signal, cache: 'no-store' });
       clearTimeout(limite);
       return r.ok;
     } catch (e) { return false; }
   }
 
+  var mensajes = [
+    'Estoy cargando todo lo necesario para poder comunicarnos, dame unos segunditos…',
+    'Sigo cargando todo, ya casi… 💚',
+    'Todavía estoy cargando todo, gracias por tu paciencia 💚',
+    'Está tardando un poquito más de lo normal, pero ya casi…',
+    'Sigo aquí, cargando todo para ti 💚'
+  ];
+
   async function esperar() {
     while (true) {
       intentos++;
+      estado.textContent = mensajes[Math.min(intentos - 1, mensajes.length - 1)];
       if (await despierto()) return;
-      if (intentos === 10) estado.textContent = 'Todavía estoy cargando todo, gracias por tu paciencia 💚';
-      if (intentos === 30) estado.textContent = 'Está tardando más de lo normal, pero ya casi…';
-      await new Promise(function (res) { setTimeout(res, 3000); });
+      await new Promise(function (res) { setTimeout(res, 2000); });
     }
   }
 
-  // Mostrar el muro. Si es por el botón invisible, se muestra enseguida
-  // (sin esperar a que termine de cargar) para que se vea la pantalla
-  // de Render cargando y luego el muro; si es porque ya despertó solo,
-  // se espera a que el muro esté listo para que el cambio se vea suave.
+  // Mostrar El Jardín. Si es porque ya despertó, se espera a que el
+  // marco termine de cargar para que el cambio se vea suave; si la
+  // persona toca "Entrar ahora" (o la zona invisible de abajo), se
+  // muestra enseguida.
   var yaEntrando = false;
+  function mostrar() {
+    muro.style.display = 'block';
+    bienvenida.classList.add('oculta');
+    setTimeout(function () { bienvenida.remove(); }, 900);
+  }
   function entrar(inmediato) {
     if (yaEntrando) return;
     yaEntrando = true;
     estado.textContent = '¡Ya está todo listo! Abriendo los comentarios… 💚';
-    muro.src = RENDER_URL;
-    if (inmediato) {
-      muro.style.display = 'block';
-      bienvenida.classList.add('oculta');
-      setTimeout(function () { bienvenida.remove(); }, 900);
-    } else {
-      muro.addEventListener('load', function () {
-        muro.style.display = 'block';
-        bienvenida.classList.add('oculta');
-        setTimeout(function () { bienvenida.remove(); }, 900);
-      }, { once: true });
-    }
+    if (inmediato) { mostrar(); return; }
+    // El marco ya venía cargando desde el inicio; si su carga terminó,
+    // se muestra ya, y si no, se muestra en cuanto termine.
+    var mostrado = false;
+    var alCargar = function () { if (!mostrado) { mostrado = true; mostrar(); } };
+    muro.addEventListener('load', alCargar, { once: true });
+    setTimeout(alCargar, 4000);
   }
   document.getElementById('salto').addEventListener('click', function () { entrar(true); });
+  document.getElementById('entrarAhora').addEventListener('click', function () { entrar(true); });
+  // Si tarda más de unos segunditos, aparece el botón para entrar ya.
+  setTimeout(function () { document.getElementById('entrarAhora').classList.add('visible'); }, 12000);
   esperar().then(function () { entrar(false); });
 </script>
 </body>
