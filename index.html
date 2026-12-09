@@ -128,7 +128,12 @@
   //     que despierta al servidor.
   //  2. Preguntamos si ya despertó con paciencia (esperamos hasta 25
   //     segundos por respuesta) y vamos contando el avance.
-  muro.src = RENDER_URL;
+  // Si el enlace trae una URL canónica (faba6m.github.io/nombre), se la
+  // pasamos al muro para que abra directo en ese contenido.
+  var ruta = location.pathname.replace(/^\/+|\/+$/g, '');
+  var destino = RENDER_URL;
+  if (/^[a-z0-9][a-z0-9-]*$/.test(ruta)) destino = RENDER_URL + ruta;
+  muro.src = destino;
 
   // ¿Ya está listo? Solo responde que sí cuando el servidor contesta de
   // verdad; mientras despierta, la respuesta no trae el permiso para
