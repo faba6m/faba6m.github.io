@@ -62,13 +62,6 @@
     100% { transform: translateX(480%); }
   }
   #estado { font-size: 15px; color: #e8c85a; min-height: 22px; }
-  #entrarAhora {
-    display: none; margin: 14px auto 0; padding: 10px 22px;
-    background: linear-gradient(135deg, #d4af37, #b8912f); color: #123524;
-    border: none; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 700;
-    cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
-  }
-  #entrarAhora.visible { display: inline-block; }
   /* Aviso de mayores de edad: se ve siempre mientras carga el muro */
   .mayores {
     margin: 14px 0 0; padding-top: 12px;
@@ -98,7 +91,6 @@
       <p>Déjame un comentario bonito, con foto si quieres. Queda guardado para que todos lo vean.</p>
       <div class="barra"><i></i></div>
       <p id="estado">Estoy cargando todo lo necesario para poder comunicarnos, dame unos segunditos…</p>
-      <button id="entrarAhora" type="button">Entrar ahora 💚</button>
       <p class="mayores">🔞 Esta plataforma es exclusiva para mayores de edad (18+)</p>
     </div>
     <button id="salto" type="button" aria-label="Entrar directamente al muro"></button>
@@ -167,7 +159,7 @@
 
   // Mostrar El Jardín. Si es porque ya despertó, se espera a que el
   // marco termine de cargar para que el cambio se vea suave; si la
-  // persona toca "Entrar ahora" (o la zona invisible de abajo), se
+  // persona toca la zona invisible de abajo, se
   // muestra enseguida.
   var yaEntrando = false;
   function mostrar() {
@@ -188,9 +180,6 @@
     setTimeout(alCargar, 4000);
   }
   document.getElementById('salto').addEventListener('click', function () { entrar(true); });
-  document.getElementById('entrarAhora').addEventListener('click', function () { entrar(true); });
-  // Si tarda más de unos segunditos, aparece el botón para entrar ya.
-  setTimeout(function () { document.getElementById('entrarAhora').classList.add('visible'); }, 12000);
   esperar().then(function () { entrar(false); });
 </script>
 </body>
